@@ -1,0 +1,55 @@
+{
+  "systemSetup": [
+    {
+      "name": "Install Docker",
+      "command": "curl -fsSL https://get.docker.com | sh"
+    }
+  ],
+  "templateName": "custom",
+  "projectDependencies": [
+    {
+      "name": "Build Containers",
+      "command": "docker compose build"
+    }
+  ],
+  "codeChecks": [
+    {
+      "name": "Run Unit Tests",
+      "command": "python3 -m unittest discover -s tests -v"
+    }
+  ],
+  "buildSteps": [
+    {
+      "name": "Build Image",
+      "command": "docker compose build"
+    }
+  ],
+  "runStep": [
+    {
+      "name": "Run Dev Server",
+      "command": "docker compose up --build",
+      "port": 8080
+    }
+  ],
+  "deploySteps": [
+    {
+      "name": "Deploy Stack",
+      "command": "docker compose up -d --build"
+    }
+  ],
+  "cleanupFiles": [
+    "__pycache__/",
+    "**/__pycache__/",
+    "*.pyc",
+    "**/*.pyc",
+    ".venv/",
+    ".pytest_cache/"
+  ],
+  "packageManager": "docker",
+  "envPaths": [
+    {
+      "name": "default",
+      "path": ".env"
+    }
+  ]
+}
