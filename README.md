@@ -100,6 +100,22 @@ python3 github_context.py --repo owner/name --pr 42 --model my-model
 
 Add `--dry-run` to print the context without calling LiteLLM. `--max-files`, `--max-threads`, `--patch-chars` and `--body-chars` bound the payload; diffs and bodies are clipped so large pull requests stay within the model's context window. The repository needs a model configured in the Admin UI (see above) before the call can succeed.
 
+### Automatic reviews from pull_request webhooks
+
+`github_webhook.py` is a dependency-free HTTP listener that verifies GitHub's `X-Hub-Signature-256`, de-duplicates deliveries, filters by repository and PR action, then runs the same review pipeline on `opened`, `reopened` and `synchronize` events. Drafts and non-`pull_request` events are ignored.
+
+Local development without a public endpoint:
+
+```sh
+export GITHUB_WEBHOOK_SECRET=devsecret
+export GITHUB_TOKEN=... LITELLM_API_KEY=... LITELLM_MODEL=my-model
+export WEBHOOK_REPOS=owner/name
+python3 github_webhook.py --port 8000
+gh webhook forward --events=pull_request --url=http://127.0.0.1:8000/
+```
+
+In production, point a GitHub repository webhook at the listener's HTTPS URL with the same secret. Set `GITHUB_POST_COMMENT=true` to post the review back as a PR comment (requires write access on the token). `GET /` returns a health check. The listener runs as a separate process and does not change the LiteLLM Compose stack.
+
 ## Validation and operations
 
 Run `python3 -m unittest discover -s tests -v` with Python 3.10+. Container and live deployment checks are recorded separately in [VALIDATION.md](VALIDATION.md).
