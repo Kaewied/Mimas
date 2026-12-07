@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .venv/
 *.pem
+.ideavo/project
+*.log
