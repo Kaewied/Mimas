@@ -87,6 +87,19 @@ curl "$LITELLM_BASE_URL/v1/chat/completions" \
 
 Provider usage is billed by your chosen provider. Restart the Runtime application and check that the model configuration and virtual key remain available. The template contains no bundled model, inference engine or sample provider credentials.
 
+## Review pull requests with GitHub context
+
+`github_context.py` fetches one pull request through the GitHub GraphQL v4 API and sends a compact, token-bounded summary (description, changed files, review threads) to the LiteLLM proxy. It uses only the Python standard library.
+
+```sh
+export GITHUB_TOKEN=...            # read access to the repository
+export LITELLM_BASE_URL=http://127.0.0.1:8080
+export LITELLM_API_KEY=sk-...      # master or a restricted virtual key
+python3 github_context.py --repo owner/name --pr 42 --model my-model
+```
+
+Add `--dry-run` to print the context without calling LiteLLM. `--max-files`, `--max-threads`, `--patch-chars` and `--body-chars` bound the payload; diffs and bodies are clipped so large pull requests stay within the model's context window. The repository needs a model configured in the Admin UI (see above) before the call can succeed.
+
 ## Validation and operations
 
 Run `python3 -m unittest discover -s tests -v` with Python 3.10+. Container and live deployment checks are recorded separately in [VALIDATION.md](VALIDATION.md).
